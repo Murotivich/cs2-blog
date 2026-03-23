@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CS2 INSIDER | Платформа Геймера</title>
+    <meta name="description" content="CS2 INSIDER — Твой главный штаб Counter-Strike 2. Гайды, аналитика, кейс-симуляторы и live-стримы турниров.">
+<meta name="keywords" content="CS2, Counter-Strike 2, гайды кс2, новости кс2, играть в кс2, скины кс2, донат кс2">
+<meta name="author" content="Твой Ник / CS2 INSIDER">
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://твой-сайт.github.io/">
+<meta property="og:title" content="CS2 INSIDER | Блог и Игровой Центр">
+<meta property="og:description" content="Заходи, читай лучшие гайды и играй в мини-игры прямо в браузере!">
+<meta property="og:image" content="https://vignette.wikia.nocookie.net/cswiki/images/4/4c/Cs2_keyart.jpg">
+
+<link rel="icon" type="image/png" href="https://vignette.wikia.nocookie.net/cswiki/images/4/4c/Cs2_keyart.jpg">
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;700&family=Inter:wght@400;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        :root {
+            --primary: #ff9b00; 
+            --bg: #0b0b0d;
+            --card-bg: #16161a;
+            --text: #e2e2e2;
+            --border: rgba(255, 155, 0, 0.2);
+            --ct-color: #5d79ae;
+            --t-color: #ccba7d;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.03) 1px, transparent 0);
+            background-size: 30px 30px;
+        }
+
+        h1, h2, h3, h4, .nav-logo { font-family: 'Rajdhani', sans-serif; text-transform: uppercase; }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+
+        /* HEADER */
+        nav {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 20px 5%; background: rgba(0,0,0,0.9);
+            backdrop-filter: blur(10px); border-bottom: 1px solid var(--border);
+            position: sticky; top: 0; z-index: 1000;
+        }
+        .nav-logo { font-size: 1.8rem; font-weight: 900; }
+        .nav-logo span { color: var(--primary); }
+        nav a { color: white; text-decoration: none; margin-left: 20px; font-weight: bold; font-size: 0.9rem; transition: 0.3s; }
+        nav a:hover { color: var(--primary); }
+
+        .section-title { font-size: 2.2rem; margin: 60px 0 30px; border-left: 5px solid var(--primary); padding-left: 15px; display: flex; align-items: center; }
+
+        /* GAME CATALOG */
+        .game-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        .game-card { background: var(--card-bg); border-radius: 10px; overflow: hidden; border: 1px solid #222; position: relative; }
+        .game-img { width: 100%; height: 250px; object-fit: cover; opacity: 0.5; transition: 0.5s; }
+        .game-card:hover .game-img { opacity: 0.8; transform: scale(1.05); }
+        .game-info { position: absolute; bottom: 0; padding: 20px; background: linear-gradient(transparent, black); width: 100%; }
+        .btn { padding: 10px 20px; border-radius: 4px; font-weight: bold; cursor: pointer; text-decoration: none; display: inline-block; border: none; }
+        .btn-primary { background: var(--primary); color: black; }
+        .btn-steam { background: #1b2838; color: #66c0f4; border: 1px solid #66c0f4; margin-right: 10px; }
+
+        /* STREAMS */
+        .streams-layout { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+        .stream-main { background: #000; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+        .mini-list { display: flex; flex-direction: column; gap: 10px; }
+        .mini-item { display: flex; gap: 10px; background: var(--card-bg); padding: 10px; border-radius: 5px; cursor: pointer; }
+        .live-dot { color: #ff4b4b; animation: blink 1s infinite; margin-right: 8px; }
+
+        /* BLOG */
+        .blog-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+        .post-card { background: var(--card-bg); padding: 25px; border-bottom: 3px solid transparent; transition: 0.3s; }
+        .post-card:hover { border-color: var(--primary); transform: translateY(-5px); }
+        .post-tag { color: var(--primary); font-size: 0.7rem; font-weight: bold; letter-spacing: 2px; }
+
+        /* DONATE */
+        .donate-box { background: #1a1a1d; border: 2px solid var(--primary); padding: 40px; border-radius: 10px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+        .goal-bar { height: 10px; background: #333; border-radius: 5px; margin: 15px 0; overflow: hidden; }
+        .goal-fill { height: 100%; background: var(--primary); box-shadow: 0 0 10px var(--primary); }
+
+        /* CHAT / COMMENTS */
+        .chat-box { background: rgba(20,20,25,0.9); padding: 20px; border: 1px solid #333; margin-top: 40px; }
+        .comment-list { height: 200px; overflow-y: auto; list-style: none; margin-bottom: 20px; }
+        .chat-msg { margin-bottom: 8px; font-family: 'Rajdhani'; font-size: 1.1rem; }
+        .ct { color: var(--ct-color); font-weight: bold; }
+        .t { color: var(--t-color); font-weight: bold; }
+        input { background: #000; border: 1px solid #444; color: white; padding: 10px; margin-right: 10px; }
+
+        /* ABOUT & CONTACTS */
+        .about-wrap { display: flex; gap: 40px; align-items: center; background: #111; padding: 40px; border-radius: 10px; }
+        .contact-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; text-align: center; }
+        .contact-link { background: var(--card-bg); padding: 30px; text-decoration: none; color: white; border-radius: 5px; transition: 0.3s; }
+        .contact-link:hover { background: var(--primary); color: black; }
+
+        /* MODAL */
+        #gameModal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.95); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-body { width: 90%; height: 85%; position: relative; }
+
+        @keyframes blink { 50% { opacity: 0; } }
+        @media (max-width: 768px) { .game-grid, .streams-layout, .donate-box, .about-wrap, .contact-grid { grid-template-columns: 1fr; } }
+
+
+        /* Скрываем стандартную мышь */
+html, body, a, button {
+    cursor: none !important;
+}
+
+/* Контейнер прицела */
+#custom-cursor {
+    position: fixed;
+    width: 20px;
+    height: 20px;
+    pointer-events: none; /* Чтобы прицел не мешал кликать */
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Линии прицела */
+.cross-line {
+    position: absolute;
+    background-color: #00ff00; /* Цвет прицела (зеленый как в CS) */
+    box-shadow: 0 0 5px rgba(0, 255, 0, 0.8);
+}
+
+.horizontal {
+    width: 20px;
+    height: 2px;
+}
+
+.vertical {
+    width: 2px;
+    height: 20px;
+}
+
+/* Точка в центре */
+.dot {
+    width: 4px;
+    height: 4px;
+    background-color: #00ff00;
+    border-radius: 50%;
+}
+
+.admin-panel {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    width: 320px;
+    background: #111;
+    border: 2px solid var(--primary);
+    box-shadow: 0 0 20px rgba(0,0,0,0.8);
+    display: none; /* Скрыта по умолчанию */
+    flex-direction: column;
+    z-index: 10000;
+    font-family: 'Rajdhani', sans-serif;
+}
+
+.admin-header {
+    background: var(--primary);
+    color: black;
+    padding: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: bold;
+}
+
+.admin-body { padding: 15px; display: flex; flex-direction: column; gap: 10px; }
+
+.admin-body input, .admin-body textarea, .admin-body select {
+    background: #222;
+    border: 1px solid #444;
+    color: white;
+    padding: 8px;
+    font-size: 0.9rem;
+}
+
+.btn-publish {
+    background: #00ff00;
+    color: black;
+    border: none;
+    padding: 10px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.btn-publish:hover { background: #fff; }
+.btn-close { background: none; border: none; cursor: pointer; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="custom-cursor">
+    <div class="cross-line horizontal"></div>
+    <div class="cross-line vertical"></div>
+    <div class="dot"></div>
+</div>
+
+<nav>
+    <div class="nav-logo">CS2 <span>INSIDER</span></div>
+    <div>
+        <a href="#catalog">КАТАЛОГ</a>
+        <a href="#blog">БЛОГ</a>
+        <a href="#about">ОБО МНЕ</a>
+        <a href="#donate" style="background:var(--primary); color:black; padding:5px 15px; border-radius:3px;">DONATE</a>
+    </div>
+</nav>
+
+<div class="container">
+    
+    <h2 class="section-title"><span class="live-dot">●</span> LIVE СТРИМЫ</h2>
+    <div class="streams-layout">
+        <div class="stream-main">
+            <iframe src="https://player.twitch.tv/?channel=cs2_main&parent=localhost" width="100%" height="400" frameborder="0" allowfullscreen="true"></iframe>
+        </div>
+        <div class="mini-list">
+            <div class="mini-item">
+                <img src="https://via.placeholder.com/100x60/222/ff9b00?text=LIVE" width="100">
+                <div><strong>PGL Major</strong><br><small>Final Match</small></div>
+            </div>
+            <div class="mini-item">
+                <img src="https://via.placeholder.com/100x60/222/ff9b00?text=PRO" width="100">
+                <div><strong>m0NESY</strong><br><small>FPL Queuing</small></div>
+            </div>
+        </div>
+    </div>
+
+    <h2 id="catalog" class="section-title">Каталог Игр</h2>
+    <div class="game-grid">
+        <div class="game-card">
+            <img src="https://vignette.wikia.nocookie.net/cswiki/images/4/4c/Cs2_keyart.jpg" class="game-img">
+            <div class="game-info">
+                <h3>Counter-Strike 2</h3>
+                <a href="steam://rungameid/730" class="btn btn-steam">ЗАПУСТИТЬ STEAM</a>
+            </div>
+        </div>
+        <div class="game-card">
+            <img src="https://via.placeholder.com/600x400/111/ff9b00?text=Case+Simulator" class="game-img">
+            <div class="game-info">
+                <h3>Case Clicker HTML5</h3>
+                <button onclick="openGame('https://poki.com/ru/g/combat-online')" class="btn btn-primary">ИГРАТЬ В БРАУЗЕРЕ</button>
+            </div>
+        </div>
+    </div>
+
+    <h2 id="donate" class="section-title">Поддержка проекта</h2>
+    <div class="donate-box">
+        <div>
+            <h3>Сбор на новый сервер</h3>
+            <div class="goal-bar"><div class="goal-fill" style="width: 65%;"></div></div>
+            <p>Собрано: 6 500 / 10 000 ₽ (65%)</p>
+        </div>
+        <div>
+            <a href="#" class="btn btn-primary" style="display:block; text-align:center; margin-bottom:10px;">DonationAlerts</a>
+            <a href="#" class="btn" style="display:block; text-align:center; background:#222; color:white;">ЮMoney / Карты</a>
+        </div>
+    </div>
+
+    <h2 id="blog" class="section-title">Последние Гайды</h2>
+    <div class="blog-grid" id="blogContent">
+        <div class="post-card">
+            <span class="post-tag">TUTORIAL</span>
+            <h3>Как настроить саб-тик?</h3>
+            <p>Подробный разбор параметров запуска в 2026 году...</p>
+        </div>
+    </div>
+
+    <h2 id="about" class="section-title">Командир Штаба</h2>
+    <div class="about-wrap">
+        <img src="https://api.dicebear.com/7.x/pixel-art/svg?seed=CS" width="150" style="border: 3px solid var(--primary);">
+        <div>
+            <p>Я создаю этот контент для фанатов CS2. Моя цель — собрать самое крутое комьюнити в одном месте.</p>
+            <div style="margin-top:20px; font-weight:bold; color:var(--primary);">FACEIT LVL 10 | 5000+ HOURS</div>
+        </div>
+    </div>
+
+    <h2 class="section-title">Контакты</h2>
+    <div class="contact-grid">
+        <a href="#" class="contact-link">TELEGRAM</a>
+        <a href="#" class="contact-link">STEAM GROUP</a>
+        <a href="#" class="contact-link">DISCORD</a>
+    </div>
+
+    <div class="chat-box">
+        <h4>Командный чат</h4>
+        <ul class="comment-list" id="chat">
+            <li class="chat-msg"><span class="ct">Admin:</span> Добро пожаловать в блог!</li>
+        </ul>
+        <input type="text" id="nick" placeholder="Ник" style="width:100px;">
+        <input type="text" id="msg" placeholder="Сообщение..." style="width:300px;">
+        <button class="btn btn-primary" onclick="sendMsg()">ОТПРАВИТЬ</button>
+    </div>
+
+</div>
+
+<footer style="text-align:center; padding:40px; color:#555; font-size:0.8rem;">
+    &copy; 2026 CS2 INSIDER. NOT AN OFFICIAL VALVE PRODUCT.
+</footer>
+
+<div id="gameModal">
+    <div class="modal-body">
+        <button onclick="closeGame()" style="background:red; color:white; border:none; padding:10px; cursor:pointer; position:absolute; top:-40px; right:0;">ЗАКРЫТЬ [X]</button>
+        <iframe id="gameFrame" src="" width="100%" height="100%" frameborder="0"></iframe>
+    </div>
+</div>
+
+<script>
+    // 1. НАСТРОЙКА SUPABASE (Вставь свои данные из Supabase -> Settings -> API)
+const SUPABASE_URL = 'https://твой-id.supabase.co';
+const SUPABASE_KEY = 'твой-anon-key';
+const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// 2. ЗАГРУЗКА КОНТЕНТА ИЗ ОБЛАКА
+async function loadContent() {
+    console.log("Подключение к штабу...");
+    const { data, error } = await _supabase
+        .from('posts')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+    if (error) {
+        console.error("Ошибка загрузки:", error);
+        return;
+    }
+
+    const blogGrid = document.getElementById('blogContent');
+    if (data && data.length > 0) {
+        blogGrid.innerHTML = data.map(post => `
+            <div class="post-card">
+                <span class="post-tag">${post.tag || 'NEWS'}</span>
+                <h3>${post.title}</h3>
+                <p>${post.desc}</p>
+            </div>
+        `).join('');
+    }
+}
+
+// 3. ПУБЛИКАЦИЯ НОВОЙ ЗАПИСИ
+async function publishContent() {
+    const title = document.getElementById('newTitle').value;
+    const tag = document.getElementById('newTag').value;
+    const desc = document.getElementById('newDesc').value;
+
+    if (!title || !desc) {
+        alert("Ошибка: Заполни заголовок и описание!");
+        return;
+    }
+
+    const { error } = await _supabase
+        .from('posts')
+        .insert([{ title, tag, desc }]);
+
+    if (error) {
+        alert("Ошибка базы данных: " + error.message);
+    } else {
+        alert("Принято! Данные в базе.");
+        document.getElementById('newTitle').value = '';
+        document.getElementById('newDesc').value = '';
+        toggleAdmin(); 
+        loadContent(); // Сразу обновляем список
+    }
+}
+
+// 4. КУРСОР-ПРИЦЕЛ (Движение и клик)
+const cursor = document.getElementById('custom-cursor');
+document.addEventListener('mousemove', (e) => {
+    window.requestAnimationFrame(() => {
+        cursor.style.left = `${e.clientX}px`;
+        cursor.style.top = `${e.clientY}px`;
+    });
+});
+
+document.addEventListener('mousedown', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(0.7)';
+    document.querySelectorAll('.cross-line').forEach(el => el.style.backgroundColor = '#ff0000');
+});
+
+document.addEventListener('mouseup', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+    document.querySelectorAll('.cross-line').forEach(el => el.style.backgroundColor = '#0ff000');
+});
+
+// 5. ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ (Админка, Игры, Чат)
+function toggleAdmin() {
+    const panel = document.getElementById('adminPanel');
+    panel.style.display = (panel.style.display === 'flex') ? 'none' : 'flex';
+}
+
+function openGame(url) {
+    document.getElementById('gameModal').style.display = 'flex';
+    document.getElementById('gameFrame').src = url;
+}
+
+function closeGame() {
+    document.getElementById('gameModal').style.display = 'none';
+    document.getElementById('gameFrame').src = '';
+}
+
+function sendMsg() {
+    const nick = document.getElementById('nick').value || 'Player';
+    const msg = document.getElementById('msg').value;
+    if(!msg) return;
+    const li = document.createElement('li');
+    li.className = 'chat-msg';
+    const team = Math.random() > 0.5 ? 'ct' : 't';
+    li.innerHTML = `<span class="${team}">${nick}:</span> ${msg}`;
+    document.getElementById('chat').appendChild(li);
+    document.getElementById('msg').value = '';
+    document.getElementById('chat').scrollTop = document.getElementById('chat').scrollHeight;
+}
+
+// Инициализация при загрузке страницы
+window.onload = loadContent;
+</script>
+    <div id="adminPanel" class="admin-panel">
+    <div class="admin-header">
+        <h3>🔧 Панель управления (Admin)</h3>
+        <button onclick="toggleAdmin()" class="btn-close">_</button>
+    </div>
+    <div class="admin-body">
+        <label>Тип контента:</label>
+        <select id="contentType">
+            <option value="blog">Новость/Гайд</option>
+            <option value="game">Игра в каталог</option>
+        </select>
+
+        <input type="text" id="newTitle" placeholder="Заголовок (напр. Топ бинды)">
+        <input type="text" id="newTag" placeholder="Тег (напр. GUIDE или UPDATE)">
+        <textarea id="newDesc" placeholder="Краткое описание..."></textarea>
+        <input type="text" id="newLink" placeholder="Ссылка (на игру или видео)">
+        
+        <button onclick="publishContent()" class="btn-publish">ОПУБЛИКОВАТЬ НА САЙТ</button>
+        <p style="font-size: 10px; color: #777; margin-top: 10px;">*После публикации скопируйте данные в data.json для сохранения.</p>
+    </div>
+</div>
+
+<div onclick="toggleAdmin()" style="position: fixed; bottom: 10px; right: 10px; width: 20px; height: 20px; cursor: pointer; opacity: 0.2;">⚙️</div>
+</body>
+</html>
